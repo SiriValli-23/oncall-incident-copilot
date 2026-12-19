@@ -53,8 +53,38 @@ compare <the same new incident>     # now recalled
 Or type `demo` for the scripted walkthrough.
 
 ## Example: Memory OFF vs ON
+Alert: `auth-service login requests failing with 500 after certificate renewal`
 
-Paste your real terminal output here.
+**Memory OFF** (generic advice):
+```
+No past incident match. Generic advice:
+1. Verify the new certificate is correctly installed and not expired; check its validity dates and SAN entries.
+2. Ensure the full certificate chain (intermediate and root) is present and correctly configured in the auth-service TLS settings.
+3. Restart or reload the auth-service to pick up the new certificate and confirm the process exits without errors.
+4. Examine auth-service logs and upstream proxy logs for TLS handshake failures or related stack traces.
+5. If the issue persists, revert to the previous certificate backup and redeploy to restore service functionality.
+6. After resolution, add a post-renewal checklist to the runbook to prevent recurrence.
+```
+
+**Memory ON** (Hindsight recalled INC-1094):
+```
+Matches past incident: auth-service login requests returned 500 errors following a TLS certificate renewal
+1. Skip: Restart auth-service (failed before)
+2. Reinstall the full TLS certificate chain on the auth-service ingress.
+3. Reload or roll the ingress controller to pick up the new chain.
+4. Verify the service returns 200 OK for login requests.
+5. Monitor logs for 500 errors for the next few minutes.
+```
+
+**What changed:** with memory, the agent skips the restart that already failed in a previous incident and goes straight to the fix that worked.
+
+---
+
+Alert: `payment-service pods need a restart at 23:30 UTC`
+
+**Memory OFF** tells the engineer to run `kubectl rollout restart` at 23:30.
+
+**Memory ON** recalls the team rule and defers the restart until after the settlement window (23:00-01:00 UTC), suggesting scaling or load balancer changes instead. That avoids the duplicate settlement batches caused by an earlier incident.
 
 ## Stack
 
